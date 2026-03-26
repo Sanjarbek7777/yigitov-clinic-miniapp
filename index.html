@@ -1,6 +1,417 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0"/>
+  <title>Yigitov Clinic</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: #0a0a0a;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+ 
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      background: #0a0a0a;
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 72px;
+    }
+ 
+    /* HEADER */
+    .header {
+      background: #0a0a0a;
+      padding: 18px 16px 12px;
+      border-bottom: 1px solid #1c1c1c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo-row { display: flex; align-items: center; gap: 10px; }
+    .logo-circle {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: #c0392b; display: flex; align-items: center; justify-content: center;
+    }
+    .logo-circle svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .logo-text { font-size: 17px; font-weight: 700; color: #ffffff; }
+    .logo-sub { font-size: 11px; color: #555; margin-top: 1px; }
+ 
+    /* PAGES */
+    .page { display: none; padding: 14px; }
+    .page.active { display: block; }
+ 
+    /* BANNER */
+    .banner {
+      background: #111; border: 1px solid #1c1c1c;
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
+      position: relative; overflow: hidden;
+    }
+    .banner::after {
+      content: ''; position: absolute; right: -30px; bottom: -30px;
+      width: 130px; height: 130px; background: #c0392b;
+      opacity: 0.07; border-radius: 50%;
+    }
+    .banner-tag {
+      display: inline-block; background: #c0392b; color: #fff;
+      font-size: 10px; font-weight: 700; padding: 3px 10px;
+      border-radius: 6px; margin-bottom: 8px; letter-spacing: 0.5px;
+    }
+    .banner-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 5px; line-height: 1.3; }
+    .banner-sub { font-size: 12px; color: #666; line-height: 1.5; }
+ 
+    /* STATS */
+    .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .sc { background: #111; border: 1px solid #1c1c1c; border-radius: 12px; padding: 13px; }
+    .sn { font-size: 22px; font-weight: 700; color: #e74c3c; }
+    .sl { font-size: 11px; color: #555; margin-top: 2px; }
+ 
+    /* SECTION TITLE */
+    .sec-title { font-size: 11px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+ 
+    /* QUICK CARDS */
+    .qcard {
+      background: #111; border: 1px solid #1c1c1c; border-radius: 14px;
+      padding: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+    }
+    .qcard:active { background: #161616; }
+    .qic {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: #1a0a0a; border: 1px solid #2a1010;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .qic svg { width: 18px; height: 18px; stroke: #e74c3c; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .qt { font-size: 14px; font-weight: 600; color: #fff; }
+    .qs { font-size: 12px; color: #555; margin-top: 2px; }
+    .qarrow { margin-left: auto; color: #333; font-size: 20px; }
+ 
+    /* DOCTOR CARDS */
+    .doc-card {
+      background: #111; border: 1px solid #1c1c1c; border-radius: 14px;
+      padding: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px;
+    }
+    .av {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: #1a0a0a; border: 2px solid #c0392b;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: #e74c3c; flex-shrink: 0;
+    }
+    .dn { font-size: 15px; font-weight: 600; color: #fff; }
+    .ds { font-size: 12px; color: #555; margin-top: 2px; }
+    .dbadge {
+      display: inline-block; background: #1a0a0a;
+      border: 1px solid #2a1010; color: #e74c3c;
+      font-size: 10px; padding: 2px 8px; border-radius: 6px; margin-top: 5px;
+    }
+ 
+    /* XIZMAT CARDS */
+    .xiz-card { background: #111; border: 1px solid #1c1c1c; border-radius: 14px; padding: 14px; margin-bottom: 8px; }
+    .xiz-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+    .xiz-name { font-size: 14px; font-weight: 600; color: #fff; }
+    .xiz-price { font-size: 13px; font-weight: 700; color: #e74c3c; }
+    .xiz-desc { font-size: 12px; color: #555; }
+ 
+    /* FORM */
+    .form-group { margin-bottom: 12px; }
+    .form-label { font-size: 11px; color: #555; margin-bottom: 6px; display: block; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-input {
+      width: 100%; background: #111; border: 1px solid #1c1c1c;
+      border-radius: 10px; padding: 12px; font-size: 14px; color: #fff; outline: none;
+    }
+    .form-input:focus { border-color: #c0392b; }
+    .form-input::placeholder { color: #444; }
+    select.form-input { appearance: none; cursor: pointer; }
+    select.form-input option { background: #111; color: #fff; }
+    textarea.form-input { resize: none; }
+    .submit-btn {
+      width: 100%; background: #c0392b; color: #fff;
+      border: none; border-radius: 12px; padding: 14px;
+      font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px;
+      letter-spacing: 0.3px;
+    }
+    .submit-btn:active { background: #a93226; }
+ 
+    /* SUCCESS MSG */
+    .success-msg {
+      display: none; background: #111; border: 1px solid #c0392b;
+      border-radius: 14px; padding: 24px; text-align: center; margin-top: 10px;
+    }
+    .success-icon { font-size: 36px; margin-bottom: 10px; }
+    .success-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .success-sub { font-size: 13px; color: #555; }
+ 
+    /* INFO ROWS */
+    .info-row {
+      background: #111; border: 1px solid #1c1c1c;
+      border-radius: 14px; padding: 14px; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .call-btn {
+      width: 100%; background: #c0392b; color: #fff;
+      border: none; border-radius: 12px; padding: 14px;
+      font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px;
+    }
+    .call-btn:active { background: #a93226; }
+ 
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px;
+      background: #0a0a0a; border-top: 1px solid #1a1a1a;
+      display: flex; align-items: center; height: 72px;
+      padding: 0 8px; z-index: 100;
+    }
+    .bnav-btn {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 4px; border: none; background: transparent;
+      cursor: pointer; color: #444; padding: 8px 0;
+    }
+    .bnav-btn.active { color: #fff; }
+    .bnav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .bnav-label { font-size: 10px; font-weight: 500; }
+    .bnav-center {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border: none; background: transparent; cursor: pointer; gap: 4px;
+    }
+    .bnav-center-icon {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: #1a1a1a; border: 3px solid #0a0a0a;
+      outline: 2px solid #c0392b;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: -16px;
+    }
+    .bnav-center-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .bnav-center-label { font-size: 10px; font-weight: 500; color: #444; }
+    .bnav-center.active .bnav-center-label { color: #fff; }
+  </style>
+</head>
+<body>
+<div class="app">
+ 
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-row">
+      <div class="logo-circle">
+        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">Yigitov Clinic</div>
+        <div class="logo-sub">Farg'ona viloyati</div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- HOME -->
+  <div id="p-home" class="page active">
+    <div class="banner">
+      <div class="banner-tag">RASMIY KLINIKA</div>
+      <div class="banner-title">Sog'ligingiz — bizning vazifamiz</div>
+      <div class="banner-sub">Uchko'prik tumani, Farg'ona viloyatida yuqori sifatli tibbiy xizmat</div>
+    </div>
+    <div class="sgrid">
+      <div class="sc"><div class="sn">2</div><div class="sl">Mutaxassis</div></div>
+      <div class="sc"><div class="sn">08:00</div><div class="sl">Boshlanish</div></div>
+      <div class="sc"><div class="sn">16:00</div><div class="sl">Tugash</div></div>
+      <div class="sc"><div class="sn">6/7</div><div class="sl">Kun ishlaydi</div></div>
+    </div>
+    <div class="sec-title">Tezkor havolalar</div>
+    <div class="qcard" onclick="goTo('xizmat',3)">
+      <div class="qic"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+      <div><div class="qt">Xizmatlar va narxlar</div><div class="qs">Barcha xizmatlar ro'yxati</div></div>
+      <div class="qarrow">›</div>
+    </div>
+    <div class="qcard" onclick="goTo('qabul',2)">
+      <div class="qic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+      <div><div class="qt">Qabulga yozilish</div><div class="qs">Onlayn ariza topshiring</div></div>
+      <div class="qarrow">›</div>
+    </div>
+    <div class="qcard" onclick="goTo('doc',1)">
+      <div class="qic"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div><div class="qt">Shifokorlarimiz</div><div class="qs">Azizjon va Ayubxon Yigitov</div></div>
+      <div class="qarrow">›</div>
+    </div>
+  </div>
+ 
+  <!-- SHIFOKORLAR -->
+  <div id="p-doc" class="page">
+    <div class="sec-title">Bizning shifokorlar</div>
+    <div class="doc-card">
+      <div class="av">AY</div>
+      <div>
+        <div class="dn">Yigitov Azizjon</div>
+        <div class="ds">Xirurg</div>
+        <span class="dbadge">Mutaxassis</span>
+      </div>
+    </div>
+    <div class="doc-card">
+      <div class="av">AY</div>
+      <div>
+        <div class="dn">Yigitov Ayubxon</div>
+        <div class="ds">Xirurg</div>
+        <span class="dbadge">Mutaxassis</span>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- QABUL -->
+  <div id="p-qabul" class="page">
+    <div class="sec-title">Qabulga yozilish</div>
+    <div id="form-wrap">
+      <div class="form-group">
+        <label class="form-label">Ismingiz</label>
+        <input class="form-input" type="text" id="f-name" placeholder="To'liq ismingiz"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Telefon</label>
+        <input class="form-input" type="tel" id="f-phone" placeholder="+998 __ ___ __ __"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Shifokor tanlang</label>
+        <select class="form-input" id="f-doc">
+          <option value="">— Shifokor tanlang —</option>
+          <option>Yigitov Azizjon — Xirurg</option>
+          <option>Yigitov Ayubxon — Xirurg</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Qabul sanasi</label>
+        <input class="form-input" type="date" id="f-date"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Muammo (ixtiyoriy)</label>
+        <textarea class="form-input" id="f-note" rows="3" placeholder="Qisqacha yozing..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitForm()">Qabulga yozilish</button>
+    </div>
+    <div class="success-msg" id="success-msg">
+      <div class="success-icon">✅</div>
+      <div class="success-title">Ariza qabul qilindi!</div>
+      <div class="success-sub">Tez orada siz bilan bog'lanamiz.<br/>+99899-999-99-99</div>
+    </div>
+  </div>
+ 
+  <!-- XIZMATLAR -->
+  <div id="p-xizmat" class="page">
+    <div class="sec-title">Xizmatlar va narxlar</div>
+    <div class="xiz-card">
+      <div class="xiz-top"><div class="xiz-name">Konsultatsiya</div><div class="xiz-price">50 000 so'm</div></div>
+      <div class="xiz-desc">Shifokor bilan uchrashuv va ko'rik</div>
+    </div>
+    <div class="xiz-card">
+      <div class="xiz-top"><div class="xiz-name">Umumiy tekshiruv</div><div class="xiz-price">30 000 so'm</div></div>
+      <div class="xiz-desc">Umumiy tibbiy tekshiruv</div>
+    </div>
+    <div class="xiz-card">
+      <div class="xiz-top"><div class="xiz-name">Jarrohlik operatsiya</div><div class="xiz-price">Kelishiladi</div></div>
+      <div class="xiz-desc">Xirurgik amaliyot</div>
+    </div>
+    <div class="xiz-card">
+      <div class="xiz-top"><div class="xiz-name">Kichik jarrohlik</div><div class="xiz-price">150 000 so'm</div></div>
+      <div class="xiz-desc">Kichik hajmdagi operatsiyalar</div>
+    </div>
+  </div>
+ 
+  <!-- BOG'LANISH -->
+  <div id="p-con" class="page">
+    <div class="sec-title">Bog'lanish</div>
+    <div class="info-row">
+      <div class="qic"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.29 6.29l.54-.54a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+      <div><div class="qt">+99899-999-99-99</div><div class="qs">Telefon raqam</div></div>
+    </div>
+    <div class="info-row">
+      <div class="qic"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <div><div class="qt">Uchko'prik tumani</div><div class="qs">Farg'ona viloyati</div></div>
+    </div>
+    <div class="info-row">
+      <div class="qic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div><div class="qt">08:00 — 16:00</div><div class="qs">Dushanba — Shanba</div></div>
+    </div>
+    <button class="call-btn" onclick="window.location.href='tel:+998999999999'">Qo'ng'iroq qilish</button>
+  </div>
+ 
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="bnav-btn active" id="bn0" onclick="goTo('home',0)">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="bnav-label">Bosh</span>
+    </button>
+    <button class="bnav-btn" id="bn1" onclick="goTo('doc',1)">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="bnav-label">Shifokorlar</span>
+    </button>
+    <button class="bnav-center" id="bn2" onclick="goTo('qabul',2)">
+      <div class="bnav-center-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <span class="bnav-center-label">Qabul</span>
+    </button>
+    <button class="bnav-btn" id="bn3" onclick="goTo('xizmat',3)">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="bnav-label">Xizmatlar</span>
+    </button>
+    <button class="bnav-btn" id="bn4" onclick="goTo('con',4)">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.29 6.29l.54-.54a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="bnav-label">Bog'lanish</span>
+    </button>
+  </div>
+ 
+</div>
+ 
+<script>
+  try {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+  } catch(e) {}
+ 
+  var pages = ['home','doc','qabul','xizmat','con'];
+ 
+  function goTo(id, idx) {
+    pages.forEach(function(p) {
+      var el = document.getElementById('p-' + p);
+      if (el) el.classList.remove('active');
+    });
+    for (var i = 0; i < 5; i++) {
+      var b = document.getElementById('bn' + i);
+      if (b) b.classList.remove('active');
+    }
+    var target = document.getElementById('p-' + id);
+    if (target) target.classList.add('active');
+    var btn = document.getElementById('bn' + idx);
+    if (btn) btn.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+ 
+  function submitForm() {
+    var name = document.getElementById('f-name').value.trim();
+    var phone = document.getElementById('f-phone').value.trim();
+    var doc = document.getElementById('f-doc').value;
+    var date = document.getElementById('f-date').value;
+    if (!name || !phone || !doc || !date) {
+      alert('Iltimos, barcha majburiy maydonlarni to\'ldiring!');
+      return;
+    }
+    document.getElementById('form-wrap').style.display = 'none';
+    document.getElementById('success-msg').style.display = 'block';
+  }
+</script>
+</body>
+</html>
+
+
+<!-- <!DOCTYPE html>
+<html lang="uz">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0"/>
   <title>Yigitov Clinic</title>
@@ -196,4 +607,4 @@
   }
 </script>
 </body>
-</html>
+</html> -->
